@@ -18,6 +18,7 @@ from .api import VividmooAuthError, VividmooError
 from .const import (
     CONF_ACCOUNT,
     CONF_ACCOUNT_TYPE,
+    CONF_AREA_CODE,
     CONF_APP_ID,
     CONF_APP_KEY,
     CONF_BASE_URL,
@@ -52,6 +53,7 @@ def _schema(defaults: Mapping[str, Any]) -> vol.Schema:
                 selector.SelectSelectorConfig(options=[PASSWORD_MODE_PLAIN, PASSWORD_MODE_MD5], translation_key=CONF_PASSWORD_MODE)
             ),
             vol.Required(CONF_BASE_URL, default=defaults.get(CONF_BASE_URL, DEFAULT_BASE_URL)): str,
+            vol.Optional(CONF_AREA_CODE, default=defaults.get(CONF_AREA_CODE, "")): str,
             vol.Optional(CONF_CLIENT_DEVICE_ID, default=defaults.get(CONF_CLIENT_DEVICE_ID, "")): str,
         }
     )

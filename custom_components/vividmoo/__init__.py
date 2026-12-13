@@ -19,6 +19,7 @@ from .api import VividmooApi
 from .const import (
     CONF_ACCOUNT,
     CONF_ACCOUNT_TYPE,
+    CONF_AREA_CODE,
     CONF_APP_ID,
     CONF_APP_KEY,
     CONF_BASE_URL,
@@ -88,6 +89,7 @@ def build_api(hass: HomeAssistant, data: dict) -> VividmooApi:
         password=data[CONF_PASSWORD],
         account_type=data[CONF_ACCOUNT_TYPE],
         password_mode=data[CONF_PASSWORD_MODE],
+        area_code=data.get(CONF_AREA_CODE),
     )
 
 

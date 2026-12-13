@@ -36,7 +36,9 @@ Then add the integration:
 
 or go to Settings → Devices & services → Add integration → **Vividmoo Litter Box**. You'll need your account and
 password, plus the app's **App ID** and **App Key** (next section). Account type, password encoding and API
-URL are pre-filled with the values the app uses.
+URL are pre-filled with the values the app uses. The optional **Region code** (two letters, e.g. `ES`) is sent
+in the login like the official app does. Leave it empty by default: some accounts log in fine but get an empty
+device list without it (set it then), while others are rejected with "user does not exist" when it is sent.
 
 ## Getting the App ID and App Key
 Every request to the cloud is signed with `X-UBT-Sign = md5(timestamp + AppKey + nonce + deviceId)`. The

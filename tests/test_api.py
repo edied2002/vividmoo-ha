@@ -125,9 +125,10 @@ async def server(aiohttp_server):
     return srv, state
 
 
-def make_api(session, srv, password_mode="plain", clock=None):
+def make_api(session, srv, password_mode="plain", clock=None, area_code=None):
     api = api_mod.VividmooApi(
-        session, str(srv.make_url("")), "APPID", "KEY", "DEV0123456789abc", "me@example.com", "secret", 1, password_mode
+        session, str(srv.make_url("")), "APPID", "KEY", "DEV0123456789abc", "me@example.com", "secret", 1, password_mode,
+        area_code=area_code,
     )
     if clock is not None:
         api._monotonic = clock
@@ -259,3 +260,13 @@ async def test_reset_box_use_times_matches_app_body(server):
     async with aiohttp.ClientSession() as session:
         await make_api(session, srv).reset_box_use_times("SN1")
     assert state["reset_bodies"] == [{"boxUseTimes": 0, "serialNumber": "SN1"}]  # as UbtBoxFullModifier sends it
+
+
+async def test_login_sends_area_code_only_when_set(server):
+    srv, state = server
+    async with aiohttp.ClientSession() as session:
+        await make_api(session, srv).login()
+        await make_api(session, srv, area_code=" es ").login()
+        await make_api(session, srv, area_code="  ").login()
+    base = {"account": "me@example.com", "accountType": 1, "password": "secret"}
+    assert state["login_bodies"] == [base, {**base, "areaCode": "ES"}, base]

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Vividmoo account",
-        "description": "App ID and App Key are the official app's request-signing values; they are not included with this integration (see the README for how to get them). Account type, password encoding and API URL are pre-filled with the values the app uses.",
+        "description": "App ID and App Key are the official app's request-signing values; they are not included with this integration (see the README for how to get them). Account type, password encoding and API URL are pre-filled with the values the app uses. Leave the optional region code (two letters, e.g. ES) empty unless login works but no device shows up; some accounts need it, others are rejected with it.",
         "data": {
           "account": "Email or phone",
           "password": "Password",
@@ -12,6 +12,7 @@
           "account_type": "Account type",
           "password_mode": "Password encoding",
           "base_url": "API base URL",
+          "area_code": "Region code (optional, e.g. ES)",
           "client_device_id": "Client device ID (leave empty to generate)"
         }
       },
@@ -25,6 +26,7 @@
           "account_type": "Account type",
           "password_mode": "Password encoding",
           "base_url": "API base URL",
+          "area_code": "Region code (optional, e.g. ES)",
           "client_device_id": "Client device ID"
         }
       }

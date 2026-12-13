@@ -72,6 +72,9 @@ async def test_config_flow_creates_entry(hass: HomeAssistant, mock_api, mock_mqt
     fields = {str(key): key for key in result["data_schema"].schema}
     for name in ("app_id", "app_key"):
         assert fields[name].default is vol.UNDEFINED and isinstance(fields[name], vol.Required)
+    # The region code is optional and empty by default (some accounts are rejected when it is sent).
+    assert isinstance(fields["area_code"], vol.Optional)
+    assert fields["area_code"].default() == ""
     user_input = {k: v for k, v in ENTRY_DATA.items() if k != "client_device_id"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input)
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -535,3 +538,13 @@ async def test_cat_inside_unavailable_when_session_lost(hass: HomeAssistant, moc
     await hass.async_block_till_done()
     # A stale "on" would be wrong: we'd miss the exit push while disconnected.
     assert hass.states.get("binary_sensor.kitchen_box_cat_inside").state == "unavailable"
+
+
+async def test_area_code_reaches_the_api(hass: HomeAssistant):
+    from custom_components.vividmoo import build_api
+
+    with patch("custom_components.vividmoo.VividmooApi") as cls:
+        build_api(hass, {**ENTRY_DATA, "area_code": "ES"})
+        assert cls.call_args.kwargs["area_code"] == "ES"
+        build_api(hass, ENTRY_DATA)  # entries created before the field existed
+        assert cls.call_args.kwargs["area_code"] is None

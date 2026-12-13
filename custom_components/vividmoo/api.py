@@ -92,6 +92,7 @@ class VividmooApi:
         password: str,
         account_type: int,
         password_mode: str,
+        area_code: str | None = None,
     ) -> None:
         self._session = session
         self.base_url = base_url.rstrip("/")
@@ -100,6 +101,7 @@ class VividmooApi:
         self._password = password
         self._account_type = account_type
         self._password_mode = password_mode
+        self._area_code = (area_code or "").strip().upper() or None
         self.token: Token | None = None
         self._monotonic = time.monotonic
         self._last_login_at: float | None = None
@@ -212,10 +214,14 @@ class VividmooApi:
 
     async def login(self) -> Token:
         password = md5_hex(self._password) if self._password_mode == PASSWORD_MODE_MD5 else self._password
+        body: dict[str, Any] = {"account": self._account, "accountType": self._account_type, "password": password}
+        if self._area_code:
+            # The official app sends the account's region; some accounts get an empty device list without it.
+            body["areaCode"] = self._area_code
         data = await self._request(
             "PUT",
             "/user-service-rest/v2/user/login",
-            json={"account": self._account, "accountType": self._account_type, "password": password},
+            json=body,
             auth=False,
         )
         token = (data or {}).get("token") or {}
